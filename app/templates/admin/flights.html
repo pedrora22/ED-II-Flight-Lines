@@ -8,6 +8,15 @@
 </head>
 <body>
     <div class="container mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% set category, message = messages[-1] %}
+                <div class="alert alert-{{ category }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endif %}
+        {% endwith %}
+
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="mb-4">Flight Management</h1>
             <div>
@@ -78,7 +87,7 @@
                             <td>{{ flight.destination }}</td>
                             <td>{{ flight.airline_miles }}</td>
                             <td>{{ flight.plane_model }}</td>
-                            <td>$ {{ "%.2f"|format(flight.price) }}</td>
+                            <td>$ {{ "%.2f"|format(flight.price | float) }}</td>
                             <td>{{ flight.available_seats }}</td>
                             <td>
                                 <a href="{{ url_for('admin.delete_flight', flight_id=flight_id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this flight?');">

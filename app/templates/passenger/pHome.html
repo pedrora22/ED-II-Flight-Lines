@@ -8,6 +8,16 @@
 </head>
 <body>
     <div class="container mt-4">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% set category, message = messages[-1] %}
+                <div class="alert alert-{{ category }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="mb-4">Available Flights</h1>
             <div>
@@ -15,6 +25,7 @@
                 <a type="button" href="{{ url_for('main.login') }}" class="btn btn-secondary" data-mdb-ripple-init>Logout</a>
             </div>
         </div>
+
         <div class="card">
             <div class="card-header">
                 Current Flights

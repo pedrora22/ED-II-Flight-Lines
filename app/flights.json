@@ -1,0 +1,26 @@
+{
+    "FL100": {
+        "origin": "S\u00e3o Paulo (GRU)",
+        "destination": "Rio de Janeiro (SDU)",
+        "airline_miles": 300,
+        "plane_model": "Boeing 737",
+        "price": 350.0,
+        "available_seats": 150
+    },
+    "FL254": {
+        "origin": "Belo Horizonte (CNF)",
+        "destination": "Salvador (SSA)",
+        "airline_miles": 600,
+        "plane_model": "Airbus A320",
+        "price": 780.0,
+        "available_seats": 120
+    },
+    "FL301": {
+        "origin": "Porto Alegre (POA)",
+        "destination": "S\u00e3o Paulo (CGH)",
+        "airline_miles": 400,
+        "plane_model": "Embraer E195",
+        "price": 550.0,
+        "available_seats": 9
+    }
+}

@@ -4,5 +4,9 @@
         "role": "admin",
         "CPF": "123.456.789-00",
         "name": "admin1"
+    },
+    "user1@gmail.com": {
+        "password": "admin",
+        "role": "passenger"
     }
 }
