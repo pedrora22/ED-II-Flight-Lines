@@ -8,5 +8,9 @@
     "user1@gmail.com": {
         "password": "admin",
         "role": "passenger"
+    },
+    "user2@gmail.com": {
+        "password": "admin",
+        "role": "passenger"
     }
 }

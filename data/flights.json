@@ -13,7 +13,7 @@
         "airline_miles": 600,
         "plane_model": "Airbus A320",
         "price": 780.0,
-        "available_seats": 120
+        "available_seats": 118
     },
     "FL301": {
         "origin": "Porto Alegre (POA)",
@@ -21,6 +21,6 @@
         "airline_miles": 400,
         "plane_model": "Embraer E195",
         "price": 550.0,
-        "available_seats": 9
+        "available_seats": 8
     }
 }

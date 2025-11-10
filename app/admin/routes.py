@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
-from ..data import save_flight_data, delete_flight_data ,get_all_flights ,find_flight_by_code ,save_user_data, find_user_by_email, delete_user_data, get_all_users
+from data.flights_data import save_flight_data, delete_flight_data ,get_all_flights ,find_flight_by_code 
+from data.users_data import save_user_data, find_user_by_email, delete_user_data, get_all_users
 from ..routes import admin_required 
 
 admin_bp = Blueprint('admin', __name__, template_folder='templates')

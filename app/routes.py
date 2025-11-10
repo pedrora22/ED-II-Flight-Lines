@@ -1,6 +1,6 @@
 from flask import Flask, render_template, Blueprint, session, redirect, url_for, flash, request
 from functools import wraps
-from .data import find_user_by_email
+from data.users_data import find_user_by_email
 
 
 app = Flask(__name__)

@@ -1,5 +1,5 @@
 from flask import Flask
-from .data import load_users_into_btree
+from data.users_data import load_users_into_btree
 
 def create_app():
     app = Flask(__name__, instance_relative_config=True)

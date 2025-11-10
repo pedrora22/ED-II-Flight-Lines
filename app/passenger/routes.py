@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, flash
-from ..data import get_all_flights, update_available_seats, find_flight_by_code, there_is_available_seats
+from data.flights_data import get_all_flights, update_available_seats, find_flight_by_code, there_is_available_seats
 from ..routes import login_required
 
 passenger_bp = Blueprint('passenger', __name__, template_folder='templates')
