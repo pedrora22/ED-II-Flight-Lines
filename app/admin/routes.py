@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
-from data.flights_data import save_flight_data, delete_flight_data ,get_all_flights ,find_flight_by_code 
-from data.users_data import save_user_data, find_user_by_email, delete_user_data, get_all_users
-from ..routes import admin_required 
+from data.flights_data import save_flight_data, delete_flight_data, get_all_flights, find_flight_by_code, search_flights
+from data.users_data import save_user_data, find_user_by_email, delete_user_data, get_all_users, search_users_by_name
+from ..routes import admin_required
 
 admin_bp = Blueprint('admin', __name__, template_folder='templates')
 
@@ -9,11 +9,16 @@ admin_bp = Blueprint('admin', __name__, template_folder='templates')
 @admin_required
 def admin_home():
     flights = get_all_flights()
+    search_query = request.args.get('search', '').lower()
+    
+    if search_query:
+        flights = {flight_id: flight for flight_id, flight in flights.items()
+                   if search_query in flight['origin'].lower() or search_query in flight['destination'].lower()}
+        
     return render_template('admin/flights.html', flights=flights)
 
-@admin_bp.route('/add_flight', methods=['POST', 'GET'])
+@admin_bp.route('/add_flight', methods=['POST'])
 @admin_required
-
 def add_flight():
     flight_id = request.form.get('flight_id')
     origin = request.form.get('origin')
@@ -31,14 +36,6 @@ def add_flight():
         return redirect(url_for('admin.admin_home'))
     else:
         save_flight_data(flight_id, origin, destination, airline_miles, plane_model, price, available_seats)
-        # flights[flight_id] = {
-        #     'origin': origin,
-        #     'destination': destination,
-        #     'airline_miles': airline_miles,
-        #     'plane_model': plane_model,
-        #     'price': float(price),
-        #     'available_seats': int(available_seats)
-        # }
         flash('Flight added successfully!', 'success')
 
     return redirect(url_for('admin.admin_home'))   
@@ -56,7 +53,11 @@ def delete_flight(flight_id):
 @admin_bp.route('/users')
 @admin_required
 def admin_users():
-    users = get_all_users()
+    name = request.args.get('name')
+    if name:
+        users = search_users_by_name(name)
+    else:
+        users = get_all_users()
     return render_template('admin/users.html', users=users)
 
 @admin_bp.route('/add_user', methods=['POST'])

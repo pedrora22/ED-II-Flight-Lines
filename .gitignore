@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual env
+venv/
+env/
+
+# Editors
+.vscode/
+.idea/
+
+# Flask sensitive
+instance/
+
+# OS
+.DS_Store
+Thumbs.db

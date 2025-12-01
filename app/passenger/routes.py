@@ -1,13 +1,19 @@
-from flask import Blueprint, render_template, flash
+from flask import Blueprint, render_template, flash, request
 from data.flights_data import get_all_flights, update_available_seats, find_flight_by_code, there_is_available_seats
 from ..routes import login_required
 
 passenger_bp = Blueprint('passenger', __name__, template_folder='templates')
-flights = get_all_flights()
 
 @passenger_bp.route('/passenger')
 @login_required
 def passenger_home():
+    flights = get_all_flights()
+    search_query = request.args.get('search', '').lower()
+    
+    if search_query:
+        flights = {flight_id: flight for flight_id, flight in flights.items()
+                   if search_query in flight['origin'].lower() or search_query in flight['destination'].lower()}
+    
     return render_template('passenger/pHome.html', flights=flights)
 
 @passenger_bp.route('/passenger/profile')
