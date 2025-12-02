@@ -126,6 +126,31 @@ def there_is_available_seats(code):
         else:
             return True
 
+def search_flights(origin=None, destination=None):
+    with _lock:
+        if _flights_btree is None:
+            load_flights_into_btree()
+        
+        all_flights = {k: v for k, v in _flights_btree.traverse()}
+        
+        if not origin and not destination:
+            return all_flights
+
+        filtered_flights = {}
+        for code, data in all_flights.items():
+            origin_match = True
+            if origin and origin.lower() not in data['origin'].lower():
+                origin_match = False
+            
+            destination_match = True
+            if destination and destination.lower() not in data['destination'].lower():
+                destination_match = False
+            
+            if origin_match and destination_match:
+                filtered_flights[code] = data
+                
+        return filtered_flights
+
 def get_all_flights():
     with _lock:
         if _flights_btree is None:

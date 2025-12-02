@@ -7,10 +7,14 @@
     },
     "user1@gmail.com": {
         "password": "admin",
-        "role": "passenger"
+        "role": "passenger",
+        "CPF": "123.456.789-00",
+        "name": "user1"
     },
     "user2@gmail.com": {
         "password": "admin",
-        "role": "passenger"
+        "role": "passenger",
+        "CPF": "123.456.789-00",
+        "name": "user2"
     }
 }

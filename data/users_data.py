@@ -80,3 +80,19 @@ def get_all_users():
         if _users_btree is None:
             load_users_into_btree()
         return {k: v for k, v in _users_btree.traverse()}
+
+def search_users_by_name(name):
+    with _lock:
+        if _users_btree is None:
+            load_users_into_btree()
+        
+        if not name:
+            return get_all_users()
+
+        search_results = {}
+        all_users = {k: v for k, v in _users_btree.traverse()}
+        for email, data in all_users.items():
+            if name.lower() in email.lower():
+                search_results[email] = data
+        
+        return search_results
