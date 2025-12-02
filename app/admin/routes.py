@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
-from data.flights_data import save_flight_data, delete_flight_data ,get_all_flights ,find_flight_by_code 
+from data.flights_data import save_flight_data, delete_flight_data ,get_all_flights ,find_flight_by_code, update_flights_datas
 from data.users_data import save_user_data, find_user_by_email, delete_user_data, get_all_users
 from ..routes import admin_required 
 
@@ -88,3 +88,24 @@ def delete_user(email):
     
     return redirect(url_for('admin.admin_users'))
 
+@admin_bp.route('/update_flight/<flight_id>', methods=['POST', 'GET'])
+@admin_required
+def update_flight(flight_id):
+    origin = request.form.get('origin')
+    destination = request.form.get('destination')
+    airline_miles = request.form.get('airline_miles')
+    plane_model = request.form.get('plane_model')
+    price = request.form.get('price')
+    available_seats = request.form.get('available_seats')
+
+    if find_flight_by_code(flight_id):
+        update_flights_datas(flight_id, 'origin', origin)
+        update_flights_datas(flight_id, 'destination', destination)
+        update_flights_datas(flight_id, 'airline_miles', airline_miles)
+        update_flights_datas(flight_id, 'plane_model', plane_model)
+        update_flights_datas(flight_id, 'price', price)
+        update_flights_datas(flight_id, 'available_seats', available_seats)
+        flash("Update successfully", 'success')
+    else:
+        flash("Flight don't exist", "danger")
+    return redirect(url_for('admin.admin_home'))
