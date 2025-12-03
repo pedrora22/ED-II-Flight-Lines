@@ -110,3 +110,76 @@ def update_flight(flight_id):
     else:
         flash("Flight don't exist", "danger")
     return redirect(url_for('admin.admin_home'))
+
+@admin_bp.route('/download_report')
+@admin_required
+def download_report():
+    from flask import Response
+    
+    users = get_all_users()
+    flights = get_all_flights()
+    
+    # 1. Client with most miles
+    max_miles = -1
+    top_client = None
+    
+    # 2. Cities most traveled
+    city_counts = {}
+    
+    # 3. Total value earned
+    total_value = 0.0
+    
+    for email, user_data in users.items():
+        if user_data.get('role') == 'admin':
+            continue
+            
+        user_miles = 0
+        booked_flights = user_data.get('booked_flights', [])
+        
+        for booked in booked_flights:
+            # Sum miles for user
+            miles = booked.get('miles', 0)
+            user_miles += miles
+            
+            # Count cities
+            flight_code = booked.get('code')
+            if flight_code and flight_code in flights:
+                flight = flights[flight_code]
+                origin = flight['origin']
+                dest = flight['destination']
+                city_counts[origin] = city_counts.get(origin, 0) + 1
+                city_counts[dest] = city_counts.get(dest, 0) + 1
+                
+                # Sum total value
+                total_value += flight['price']
+        
+        if user_miles > max_miles:
+            max_miles = user_miles
+            top_client = f"{user_data.get('name', 'Unknown')} ({email})"
+
+    # Sort cities by visits
+    sorted_cities = sorted(city_counts.items(), key=lambda x: x[1], reverse=True)
+    top_cities_str = "\n".join([f"   - {city}: {count} visits" for city, count in sorted_cities[:5]])
+
+    report_content = f"""ADMIN REPORT - ED2FlightLines
+================================
+
+1. CLIENT WITH MOST MILES
+   Name: {top_client if top_client else "N/A"}
+   Total Miles: {max_miles if max_miles != -1 else 0}
+
+2. TOP 5 MOST TRAVELED CITIES
+{top_cities_str if sorted_cities else "   No travel data available."}
+
+3. TOTAL VALUE EARNED
+   Total Revenue: ${total_value:.2f}
+
+================================
+Generated automatically.
+"""
+
+    return Response(
+        report_content,
+        mimetype="text/plain",
+        headers={"Content-disposition": "attachment; filename=admin_report.txt"}
+    )

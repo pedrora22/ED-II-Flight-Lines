@@ -45,3 +45,27 @@ def login():
         else:
             flash('Invalid credentials. Please try again.', 'danger')
     return render_template('login.html')
+
+@bp.route('/signup', methods=['GET', 'POST'])
+def signup():
+    if request.method == 'POST':
+        email = request.form.get('email')
+        password = request.form.get('password')
+        name = request.form.get('name')
+        cpf = request.form.get('cpf')
+        
+        if not all([email, password, name, cpf]):
+            flash('All fields are required.', 'danger')
+            return render_template('signup.html')
+            
+        from data.users_data import save_user_data, find_user_by_email
+        
+        if find_user_by_email(email):
+            flash('Email already registered.', 'danger')
+            return render_template('signup.html')
+            
+        save_user_data(email, password, 'passenger', name, cpf)
+        flash('Account created successfully! Please login.', 'success')
+        return redirect(url_for('main.login'))
+        
+    return render_template('signup.html')

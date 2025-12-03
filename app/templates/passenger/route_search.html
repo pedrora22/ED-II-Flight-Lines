@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <title>Route Search - ED2FlightLines</title>
+</head>
+
+<body>
+    <div class="container mt-4">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% set category, message = messages[-1] %}
+        <div class="alert alert-{{ category }}" role="alert">
+            {{ message }}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-4">Find Best Route</h1>
+            <a href="{{ url_for('passenger.passenger_home') }}" class="btn btn-secondary" data-mdb-ripple-init>Back to
+                Home</a>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <form action="{{ url_for('passenger.route_search') }}" method="post" class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label for="origin" class="form-label">Origin</label>
+                        <select class="form-select" id="origin" name="origin" required>
+                            <option value="" selected disabled>Select Origin</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}" {% if selected_origin==city %}selected{% endif %}>{{ city }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="destination" class="form-label">Destination</label>
+                        <select class="form-select" id="destination" name="destination" required>
+                            <option value="" selected disabled>Select Destination</option>
+                            {% for city in cities %}
+                            <option value="{{ city }}" {% if selected_destination==city %}selected{% endif %}>{{ city }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+        {% if path %}
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                Route Map
+            </div>
+            <div class="card-body p-0">
+                <div id="map" style="height: 400px; width: 100%;"></div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <span>Route Found! Total Distance: {{ total_miles }} miles | Total Price: ${{
+                            "%.2f"|format(total_price) }}</span>
+                        <form action="{{ url_for('passenger.book_route') }}" method="post" class="d-inline">
+                            <input type="hidden" name="flight_ids"
+                                value="{% for flight in path %}{{ flight.code }}{% if not loop.last %},{% endif %}{% endfor %}">
+                            <button type="submit" class="btn btn-light btn-sm fw-bold">Book Entire Route</button>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            {% for flight in path %}
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ flight.origin }} <i class="bi bi-arrow-right"></i> {{
+                                        flight.destination }}</h5>
+                                    <p class="card-text">
+                                        <strong>Flight:</strong> {{ flight.code }} |
+                                        <strong>Plane:</strong> {{ flight.plane_model }} |
+                                        <strong>Miles:</strong> {{ flight.airline_miles }}
+                                    </p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        Direct Flight Comparison
+                    </div>
+                    <div class="card-body">
+                        {% if direct_flights %}
+                        {% for code, flight in direct_flights.items() %}
+                        <div class="card mb-2">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ code }}</h6>
+                                <p class="card-text small">
+                                    Miles: {{ flight.airline_miles }}<br>
+                                    Price: ${{ "%.2f"|format(flight.price) }}
+                                </p>
+                                <a href="{{ url_for('passenger.book_flight', flight_id=code) }}"
+                                    class="btn btn-sm btn-outline-primary w-100">Book Direct</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p class="text-muted text-center">No direct flights available between these cities.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% elif searched %}
+        <div class="alert alert-warning" role="alert">
+            No route found between {{ selected_origin }} and {{ selected_destination }}.
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+
+    {% if path_coords %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize map
+            var map = L.map('map').setView([-14.2350, -51.9253], 4); // Center on Brazil
+
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(map);
+
+            var latlngs = [];
+            var pathCoords = {{ path_coords | tojson
+        }};
+
+        pathCoords.forEach(function (coord, index) {
+            var latlng = [coord.lat, coord.lon];
+            latlngs.push(latlng);
+
+            // Add marker
+            L.marker(latlng).addTo(map)
+                .bindPopup('<b>' + coord.name + '</b>');
+        });
+
+        // Draw polyline
+        var polyline = L.polyline(latlngs, { color: 'blue' }).addTo(map);
+
+        // Fit map to bounds of the route
+        map.fitBounds(polyline.getBounds(), { padding: [50, 50] });
+        });
+    </script>
+    {% endif %}
+</body>
+
+</html>

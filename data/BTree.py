@@ -41,13 +41,17 @@ class BTreeNode:
         z.values = y.values[t:]
         if not y.leaf:
             z.children = y.children[t:]
+            
+        median_key = y.keys[t-1]
+        median_val = y.values[t-1]
+        
         y.keys = y.keys[:t - 1]
         y.values = y.values[:t - 1]
         if not y.leaf:
             y.children = y.children[:t]
         self.children.insert(i + 1, z)
-        self.keys.insert(i, y.keys.pop())
-        self.values.insert(i, y.values.pop())
+        self.keys.insert(i, median_key)
+        self.values.insert(i, median_val)
 
 class BTree:
     def __init__(self, t=2):

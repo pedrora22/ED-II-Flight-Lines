@@ -24,12 +24,19 @@ def find_user_by_email(email):
             load_users_into_btree()
         return _users_btree.search(email)
 
-def save_user_data(email, password, role):
+def save_user_data(email, password, role, name=None, cpf=None):
     global _users_btree
     with _lock:
         if _users_btree is None:
             load_users_into_btree()
-        _users_btree.insert(email, {'password': password, 'role': role})
+        
+        user_data = {'password': password, 'role': role}
+        if name:
+            user_data['name'] = name
+        if cpf:
+            user_data['CPF'] = cpf
+            
+        _users_btree.insert(email, user_data)
         # Reescreve o arquivo inteiro com os dados da árvore
         users_dict = {k: v for k, v in _users_btree.traverse()}
         with open(USERS_FILE, 'w') as f:
@@ -96,3 +103,30 @@ def search_users_by_name(name):
                 search_results[email] = data
         
         return search_results
+
+def add_booked_flight(email, flight_code, miles, reservation_code):
+    global _users_btree
+    with _lock:
+        if not os.path.exists(USERS_FILE):
+            return False
+            
+        with open(USERS_FILE, 'r') as f:
+            users = json.load(f)
+            
+        if email not in users:
+            return False
+            
+        if 'booked_flights' not in users[email]:
+            users[email]['booked_flights'] = []
+            
+        users[email]['booked_flights'].append({
+            'code': flight_code,
+            'miles': miles,
+            'reservation_code': reservation_code
+        })
+        
+        with open(USERS_FILE, 'w') as f:
+            json.dump(users, f, indent=4)
+            
+        load_users_into_btree()
+        return True

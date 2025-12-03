@@ -1,27 +1,33 @@
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Flight Management</title>
     <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
 </head>
+
 <body>
     <div class="container mt-4">
         {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% set category, message = messages[-1] %}
-                <div class="alert alert-{{ category }}" role="alert">
-                    {{ message }}
-                </div>
-            {% endif %}
+        {% if messages %}
+        {% set category, message = messages[-1] %}
+        <div class="alert alert-{{ category }}" role="alert">
+            {{ message }}
+        </div>
+        {% endif %}
         {% endwith %}
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="mb-4">Flight Management</h1>
             <div>
-                <a type="button" href="{{ url_for('admin.admin_users') }}" class="btn btn-primary" data-mdb-ripple-init>Go to User Management</a>
-                <a type="button" href="{{ url_for('main.login') }}" class="btn btn-secondary" data-mdb-ripple-init>Logout</a>
+                <a type="button" href="{{ url_for('admin.download_report') }}" class="btn btn-success"
+                    data-mdb-ripple-init>Download Report</a>
+                <a type="button" href="{{ url_for('admin.admin_users') }}" class="btn btn-primary"
+                    data-mdb-ripple-init>Go to User Management</a>
+                <a type="button" href="{{ url_for('main.login') }}" class="btn btn-secondary"
+                    data-mdb-ripple-init>Logout</a>
             </div>
         </div>
 
@@ -39,19 +45,24 @@
                             <input type="text" class="form-control" name="origin" placeholder="Origin" required>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <input type="text" class="form-control" name="destination" placeholder="Destination" required>
+                            <input type="text" class="form-control" name="destination" placeholder="Destination"
+                                required>
                         </div>
                         <div class="col-md-4 mb-3">
-                            <input type="number" class="form-control" name="airline_miles" placeholder="Airline Miles" required>
+                            <input type="number" class="form-control" name="airline_miles" placeholder="Airline Miles"
+                                required>
                         </div>
                         <div class="col-md-4 mb-3">
-                            <input type="text" class="form-control" name="plane_model" placeholder="Plane Model" required>
+                            <input type="text" class="form-control" name="plane_model" placeholder="Plane Model"
+                                required>
                         </div>
                         <div class="col-md-2 mb-3">
-                            <input type="number" step="0.01" class="form-control" name="price" placeholder="Price" required>
+                            <input type="number" step="0.01" class="form-control" name="price" placeholder="Price"
+                                required>
                         </div>
                         <div class="col-md-2 mb-3">
-                            <input type="number" class="form-control" name="available_seats" placeholder="Seats" required>
+                            <input type="number" class="form-control" name="available_seats" placeholder="Seats"
+                                required>
                         </div>
                         <div class="col-md-4">
                             <button type="submit" class="btn btn-primary">Add Flight</button>
@@ -70,7 +81,8 @@
                 <form action="{{ url_for('admin.admin_home') }}" method="get" class="row g-3 align-items-center">
                     <div class="col-auto">
                         <label for="search" class="visually-hidden">Search</label>
-                        <input type="text" class="form-control" id="search" name="search" placeholder="Origin or Destination" value="{{ request.args.get('search', '') }}">
+                        <input type="text" class="form-control" id="search" name="search"
+                            placeholder="Origin or Destination" value="{{ request.args.get('search', '') }}">
                     </div>
                     <div class="col-auto">
                         <button type="submit" class="btn btn-primary">Search</button>
@@ -109,7 +121,9 @@
                             <td>$ {{ "%.2f"|format(flight.price | float) }}</td>
                             <td>{{ flight.available_seats }}</td>
                             <td>
-                                <a href="{{ url_for('admin.delete_flight', flight_id=flight_id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this flight?');">
+                                <a href="{{ url_for('admin.delete_flight', flight_id=flight_id) }}"
+                                    class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Are you sure you want to delete this flight?');">
                                     Delete
                                 </a>
                             </td>
@@ -127,4 +141,5 @@
 
     <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
 </body>
+
 </html>

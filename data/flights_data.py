@@ -21,7 +21,7 @@ def load_flights_into_btree():
 def find_flight_by_code(code):
     with _lock:
         if _flights_btree is None:
-            load_flights_into_btree
+            load_flights_into_btree()
         return _flights_btree.search(code)
     
 def save_flight_data(code, origin, destination, airline_miles, plane_model, price, available_seats):
@@ -151,9 +151,80 @@ def search_flights(origin=None, destination=None):
                 
         return filtered_flights
 
+from data.Graph import Graph
+
 def get_all_flights():
     with _lock:
         if _flights_btree is None:
             load_flights_into_btree()
         return {k: v for k, v in _flights_btree.traverse()}
 
+def build_flight_graph():
+    with _lock:
+        if _flights_btree is None:
+            load_flights_into_btree()
+        
+        graph = Graph()
+        all_flights = {k: v for k, v in _flights_btree.traverse()}
+        
+        for code, data in all_flights.items():
+            # Add flight code to data for reference
+            flight_data = data.copy()
+            flight_data['code'] = code
+            graph.add_edge(data['origin'], data['destination'], data['airline_miles'], flight_data)
+            
+        return graph
+
+
+CITY_COORDINATES = {
+    "São Paulo (GRU)": (-23.4356, -46.4731),
+    "Rio de Janeiro (SDU)": (-22.9111, -43.1631),
+    "Belo Horizonte (CNF)": (-19.6244, -43.9719),
+    "Salvador (SSA)": (-12.9086, -38.3225),
+    "Porto Alegre (POA)": (-29.9939, -51.1711),
+    "São Paulo (CGH)": (-23.6261, -46.6564),
+    "Brasília (BSB)": (-15.8697, -47.9172),
+    "Fortaleza (FOR)": (-3.7763, -38.5323),
+    "Curitiba (CWB)": (-25.5327, -49.1747),
+    "Florianópolis (FLN)": (-27.6701, -48.5472),
+    "Recife (REC)": (-8.1263, -34.9230),
+    "Fernando de Noronha (FEN)": (-3.8550, -32.4244),
+    "Manaus (MAO)": (-3.0359, -60.0464),
+    "Belém (BEL)": (-1.3847, -48.4789),
+    "Rio de Janeiro (GIG)": (-22.8089, -43.2436),
+    "Vitória (VIX)": (-20.2581, -40.2864),
+    "Goiânia (GYN)": (-16.6323, -49.2145),
+    "Cuiabá (CGB)": (-15.6530, -56.1172),
+    "Campo Grande (CGR)": (-20.4695, -54.6703),
+    "Natal (NAT)": (-5.9114, -35.2477),
+    "São Luís (SLZ)": (-2.5869, -44.2361),
+    "Teresina (THE)": (-5.0606, -42.8244),
+    "Maceió (MCZ)": (-9.5108, -35.7917),
+    "Aracaju (AJU)": (-10.9844, -37.0703),
+    "João Pessoa (JPA)": (-7.1483, -34.9503),
+    "Foz do Iguaçu (IGU)": (-25.5977, -54.4870),
+    "Navegantes (NVT)": (-26.8800, -48.6514),
+    "Uberlândia (UDI)": (-18.8836, -48.2253),
+    "Londrina (LDB)": (-23.3336, -51.1300),
+    "Ribeirão Preto (RAO)": (-21.1364, -47.7767),
+    "Palmas (PMW)": (-10.2956, -48.3578),
+    "Porto Velho (PVH)": (-8.7105, -63.9028),
+    "Rio Branco (RBR)": (-9.8683, -67.8981),
+    "Boa Vista (BVB)": (2.8414, -60.6922),
+    "Macapá (MCP)": (0.0506, -51.0722),
+    "Santarém (STM)": (-2.4231, -54.7931)
+}
+
+def get_city_coordinates(city_name):
+    """Returns (lat, lon) for a given city name, or None if not found."""
+    # Try exact match first
+    if city_name in CITY_COORDINATES:
+        return CITY_COORDINATES[city_name]
+    
+    # Try partial match (e.g. ignoring airport code)
+    # This is a simple fallback; for production, better normalization is needed
+    for city, coords in CITY_COORDINATES.items():
+        if city.split('(')[0].strip() == city_name.split('(')[0].strip():
+            return coords
+            
+    return None

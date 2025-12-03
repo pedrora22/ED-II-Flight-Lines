@@ -3,18 +3,160 @@
         "password": "admin",
         "role": "admin",
         "CPF": "123.456.789-00",
-        "name": "admin1"
+        "name": "admin1",
+        "booked_flights": []
+    },
+    "admin2@system.com": {
+        "password": "admin",
+        "role": "admin",
+        "CPF": "987.654.321-00",
+        "name": "System Admin",
+        "booked_flights": []
+    },
+    "amanda.barbosa@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "343.454.565-67",
+        "name": "Amanda Barbosa",
+        "booked_flights": []
+    },
+    "ana.silva@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "111.222.333-44",
+        "name": "Ana Silva",
+        "booked_flights": [
+            {
+                "code": "FL2109",
+                "miles": 451,
+                "reservation_code": "5E3BC5D7"
+            },
+            {
+                "code": "FL1864",
+                "miles": 473,
+                "reservation_code": "39EF3688"
+            }
+        ]
+    },
+    "bruno.martins@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "000.111.222-33",
+        "name": "Bruno Martins",
+        "booked_flights": []
+    },
+    "camila.ferreira@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "121.232.343-45",
+        "name": "Camila Ferreira",
+        "booked_flights": []
+    },
+    "carlos.santos@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "222.333.444-55",
+        "name": "Carlos Santos",
+        "booked_flights": []
+    },
+    "felipe.ribeiro@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "454.565.676-78",
+        "name": "Felipe Ribeiro",
+        "booked_flights": []
+    },
+    "fernanda.pereira@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "777.888.999-00",
+        "name": "Fernanda Pereira",
+        "booked_flights": []
+    },
+    "joao.oliveira@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "444.555.666-77",
+        "name": "Jo\u00e3o Oliveira",
+        "booked_flights": []
+    },
+    "juliana.rodrigues@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "999.000.111-22",
+        "name": "Juliana Rodrigues",
+        "booked_flights": []
+    },
+    "lucas.almeida@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "888.999.000-11",
+        "name": "Lucas Almeida",
+        "booked_flights": []
+    },
+    "mariana.costa@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "333.444.555-66",
+        "name": "Mariana Costa",
+        "booked_flights": []
+    },
+    "patricia.souza@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "555.666.777-88",
+        "name": "Patr\u00edcia Souza",
+        "booked_flights": []
+    },
+    "pedro@gmail.com": {
+        "password": "admin",
+        "role": "passenger",
+        "name": "Pedro Rabelo",
+        "CPF": "111.222.333-04",
+        "booked_flights": [
+            {
+                "code": "FL1985",
+                "miles": 315,
+                "reservation_code": "F04F187F"
+            },
+            {
+                "code": "FL1206",
+                "miles": 212,
+                "reservation_code": "9AF558D1"
+            },
+            {
+                "code": "FL2151",
+                "miles": 321,
+                "reservation_code": "80B7034F"
+            }
+        ]
+    },
+    "rafael.lima@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "666.777.888-99",
+        "name": "Rafael Lima",
+        "booked_flights": []
+    },
+    "rodrigo.gomes@email.com": {
+        "password": "password123",
+        "role": "passenger",
+        "CPF": "232.343.454-56",
+        "name": "Rodrigo Gomes",
+        "booked_flights": []
     },
     "user1@gmail.com": {
         "password": "admin",
         "role": "passenger",
         "CPF": "123.456.789-00",
-        "name": "user1"
+        "name": "user1",
+        "booked_flights": []
     },
     "user2@gmail.com": {
         "password": "admin",
         "role": "passenger",
         "CPF": "123.456.789-00",
-        "name": "user2"
+        "name": "user2",
+        "booked_flights": []
     }
 }
